@@ -6,11 +6,25 @@
   "client": [
     "MinecraftPerspectiveMixin",
     "MinecraftToggleMixin",
-    "CameraMixin",
-    "RenderHelperMixin",
+    "VRPlayerMixin",
+    "VRDataMixin",
+    "VRPassHelperMixin",
+    "GameRendererRveMixin",
+    "AvatarLimbScaleMixin",
+    "VRRenderStateMixin",
+    "NameTagFacingMixin",
     "VREffectsHelperMixin",
     "RenderPassMixin",
-    "VRArmHelperMixin"
+    "VRArmHelperMixin",
+    "OptionsCameraMixin",
+    "GuiHandlerMixin",
+    "KeyboardHandlerMixin",
+    "RadialHandlerMixin",
+    "RadialHandlerAccessor",
+    "ArmsRenderStateMixin",
+    "RveRestoreGuardMixin"
   ],
-  "injectors": {"defaultRequire": 1}
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

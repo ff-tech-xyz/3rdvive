@@ -1,6 +1,7 @@
 package com.thirdvive;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 
 import java.io.IOException;
@@ -8,13 +9,19 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
-/** Read once at client startup. Invalid config is reported rather than silently discarded. */
+/**
+ * Read at client startup. Invalid config is reported rather than silently discarded.
+ * The game only writes this file when it is missing (with the defaults). Changes apply on the next launch.
+ */
 public final class ThirdViveConfig {
-    private static final Gson GSON = new Gson();
-    public boolean enabled = true;
-    public double distance = 4.0;
-    public boolean firstPersonInMenus = true;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private transient Path path;
+
+    public boolean lockMovement = false; // true: in third person real walking/leaning don't move you (stick only); false: normal Vivecraft roomscale
+    public boolean hudOnCamera = true; // true: HUD, menus, keyboard and radial menu sit in front of the camera; false: where they would be in first person
 
     public static ThirdViveConfig load(Path configDir) {
         Path path = configDir.resolve("thirdvive.json");
@@ -22,20 +29,27 @@ public final class ThirdViveConfig {
             Files.createDirectories(path.getParent());
             if (!Files.exists(path)) {
                 ThirdViveConfig defaults = new ThirdViveConfig();
-                try (Writer writer = Files.newBufferedWriter(path)) {
-                    GSON.toJson(defaults, writer);
-                }
+                defaults.path = path;
+                defaults.write();
                 return defaults;
             }
+            ThirdViveConfig config;
             try (Reader reader = Files.newBufferedReader(path)) {
-                ThirdViveConfig config = GSON.fromJson(reader, ThirdViveConfig.class);
-                if (config == null || !Double.isFinite(config.distance) || config.distance < 0.25 || config.distance > 32) {
-                    throw new IllegalArgumentException("distance must be between 0.25 and 32 blocks");
-                }
-                return config;
+                config = GSON.fromJson(reader, ThirdViveConfig.class);
             }
+            if (config == null) throw new IllegalArgumentException("file is empty");
+            config.path = path;
+            return config;
         } catch (IOException | JsonSyntaxException | IllegalArgumentException e) {
             throw new IllegalStateException("Cannot load " + path + "; fix the file before starting 3rdVive", e);
         }
+    }
+
+    private void write() throws IOException {
+        Path temp = this.path.resolveSibling(this.path.getFileName() + ".tmp");
+        try (Writer writer = Files.newBufferedWriter(temp)) {
+            GSON.toJson(this, writer);
+        }
+        Files.move(temp, this.path, StandardCopyOption.REPLACE_EXISTING);
     }
 }
