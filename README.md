@@ -17,4 +17,4 @@ Settings are in `config/thirdvive.json`.
 
 ## License
 
-CC0-1.0. Vivecraft is a separate mod under its own license.
+MIT. Vivecraft is a separate mod under its own license.
